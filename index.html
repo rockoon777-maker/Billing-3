@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xerografix Billing System</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1923;
+    --paper: #f5f0e8;
+    --red: #c8281e;
+    --blue: #1a4fa0;
+    --gold: #c9952a;
+    --muted: #8a8070;
+    --line: #d4cfc5;
+    --success: #2a7a3b;
+    --card: #ffffff;
+    --shadow: 0 2px 12px rgba(15,25,35,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--red);
+  }
+  .logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .logo span { color: var(--red); }
+  .header-sub {
+    font-size: 0.7rem;
+    color: #aaa;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── NAV TABS ── */
+  nav {
+    background: var(--ink);
+    display: flex;
+    padding: 0 20px;
+    border-bottom: 2px solid #222;
+    overflow-x: auto;
+  }
+  nav button {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #888;
+    background: none;
+    border: none;
+    padding: 10px 18px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  nav button.active {
+    color: #fff;
+    border-bottom-color: var(--gold);
+  }
+  nav button:hover { color: #ddd; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 20px; max-width: 780px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── SECTION HEADING ── */
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-left: 4px solid var(--red);
+    padding-left: 12px;
+    margin-bottom: 20px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── CLIENT LIST ── */
+  .client-grid { display: flex; flex-direction: column; gap: 10px; }
+  .client-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--blue);
+    border-radius: 4px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: box-shadow 0.15s, border-left-color 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .client-card:hover { box-shadow: 0 4px 16px rgba(15,25,35,0.13); border-left-color: var(--red); }
+  .client-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .client-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+  .client-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    background: var(--blue);
+    color: #fff;
+  }
+  .client-badge.vat-zero { background: var(--success); }
+  .client-badge.vat-exempt { background: var(--muted); }
+
+  /* ── FORMS ── */
+  .form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .form-group { display: flex; flex-direction: column; flex: 1; min-width: 120px; }
+  .form-group label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 8px 10px;
+    background: #faf9f6;
+    color: var(--ink);
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--blue);
+    background: #fff;
+  }
+  .form-group input.error { border-color: var(--red); }
+  .form-group .hint { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+
+  /* ── TOGGLE ── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .toggle-label { font-size: 0.85rem; font-weight: 500; }
+  .toggle {
+    position: relative;
+    width: 42px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--line);
+    border-radius: 22px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle-slider:before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+  .toggle input:checked + .toggle-slider { background: var(--blue); }
+  .toggle input:checked + .toggle-slider:before { transform: translateX(20px); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { opacity: 0.88; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-ghost {
+    background: transparent;
+    border: 1.5px solid var(--line);
+    color: var(--ink);
+  }
+  .btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 16px 0;
+  }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 4px;
+  }
+
+  /* ── METER INPUTS ── */
+  .meter-block {
+    background: #faf9f6;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .meter-block-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+
+  /* ── RESULTS TABLE ── */
+  .result-block {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+  .result-header {
+    background: var(--red);
+    padding: 10px 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .result-table { width: 100%; border-collapse: collapse; }
+  .result-table td {
+    padding: 8px 16px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid #ffffff18;
+  }
+  .result-table td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .result-table tr.subtotal td { background: #ffffff14; }
+  .result-table tr.total td {
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: none;
+  }
+  .result-table tr.section-head td {
+    background: #ffffff0d;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #aaa;
+    padding: 6px 16px 4px;
+    border-bottom: 1px solid #ffffff28;
+  }
+
+  /* ── ALERT / VALIDATION ── */
+  .alert {
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .alert.show { display: block; }
+  .alert-error { background: #fdecea; color: var(--red); border-left: 3px solid var(--red); }
+  .alert-success { background: #e8f5eb; color: var(--success); border-left: 3px solid var(--success); }
+  .alert-warn { background: #fef8e7; color: #8a6000; border-left: 3px solid var(--gold); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,25,35,0.65);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 4px;
+    width: 100%;
+    max-width: 560px;
+    margin: auto;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  }
+  .modal-header {
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--red);
+  }
+  .modal-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 1.4rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-close:hover { color: #fff; }
+  .modal-body { padding: 20px; }
+
+  /* ── PRINT PREVIEW ── */
+  .print-sheet {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 24px;
+    font-size: 0.82rem;
+    font-family: 'Barlow', sans-serif;
+    margin-top: 20px;
+  }
+  .print-sheet h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 2px;
+  }
+  .print-sheet h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .print-meta { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.78rem; }
+  .print-meta span { color: var(--muted); }
+  .print-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; }
+  .print-table th {
+    background: var(--ink);
+    color: #fff;
+    padding: 5px 8px;
+    text-align: left;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .print-table th:last-child, .print-table td:last-child { text-align: right; }
+  .print-table td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  .print-table tr.total-row td {
+    font-weight: 700;
+    border-top: 2px solid var(--ink);
+    background: #f5f0e8;
+  }
+  .print-sig { display: flex; justify-content: space-between; margin-top: 32px; }
+  .print-sig-block { text-align: center; flex: 1; }
+  .print-sig-line { border-top: 1px solid var(--ink); padding-top: 4px; margin-top: 24px; font-size: 0.72rem; color: var(--muted); }
+
+  /* ── HISTORY ── */
+  .history-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: box-shadow 0.15s;
+  }
+  .history-item:hover { box-shadow: var(--shadow); }
+  .history-date { font-size: 0.75rem; color: var(--muted); }
+  .history-amount {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--blue);
+  }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    font-size: 1.6rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(200,40,30,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    transition: transform 0.15s;
+  }
+  .fab:hover { transform: scale(1.08); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .form-row { flex-direction: column; }
+    .print-sig { flex-direction: column; gap: 20px; }
+  }
+
+  /* ── PRINT CSS ── */
+  @media print {
+    body * { display: none; }
+    .print-area, .print-area * { display: block !important; }
+    .print-sheet { border: none; padding: 0; }
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* rollover hint */
+  .rollover-note { font-size: 0.7rem; color: var(--red); margin-top: 3px; display: none; }
+  .rollover-note.show { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Xerografix <span>Billing</span></div>
+    <div class="header-sub">Field Billing System</div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('clients')">Clients</button>
+  <button onclick="showPage('billing')">Compute</button>
+  <button onclick="showPage('history')">History</button>
+  <button onclick="showPage('settings')">Settings</button>
+</nav>
+
+<!-- ══════════════════════════════════════ PAGE: CLIENTS ══ -->
+<div id="page-clients" class="page active">
+  <div class="section-title">Client Profiles</div>
+
+  <div id="client-list" class="client-grid"></div>
+
+  <button class="fab" onclick="openClientModal(null)" title="Add Client">+</button>
+</div>
+
+<!-- ══════════════════════════════════════ PAGE: BILLING ══ -->
+<div id="page-billing" class="page">
+  <div class="section-title">Compute Billing</div>
+
+  <div class="card">
+    <div class="card-title">📋 Select Client</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Client</label>
+        <select id="billing-client" onchange="loadClientSettings()">
+          <option value="">— Choose a client —</option>
+        </select>
+      </div>
+    </div>
+    <div id="client-info-bar" style="display:none;font-size:0.78rem;color:var(--muted);margin-top:-4px;"></div>
+  </div>
+
+  <div id="billing-form-area" style="display:none;">
+
+    <div id="alert-validation" class="alert alert-error"></div>
+    <div id="alert-rollover" class="alert alert-warn">
+      ⚠️ One or more Present readings appear lower than Previous. If the meter rolled over, check the rollover box below each affected meter.
+    </div>
+
+    <!-- METER 1 -->
+    <div class="meter-block" id="m1-block">
+      <div class="meter-block-title">📠 Meter 1 — Color (All Sizes)</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Present Reading</label>
+          <input type="number" id="m1-present" placeholder="0" oninput="checkRollover('m1')">
+          <div id="m1-rollover-note" class="rollover-note">⚠ Possible rollover detected</div>
+        </div>
+        <div class="form-group">
+          <label>Previous Reading</label>
+          <input type="number" id="m1-previous" placeholder="0" oninput="checkRollover('m1')">
+        </div>
+      </div>
+      <div class="toggle-row" id="m1-rollover-toggle" style="display:none;">
+        <label class="toggle"><input type="checkbox" id="m1-rollover"><span class="toggle-slider"></span></label>
+        <span class="toggle-label">Meter rolled over / reset</span>
+        <div class="form-group" style="flex:0;min-width:120px;display:none;" id="m1-maxval-group">
+          <label>Max Value</label>
+          <input type="number" id="m1-maxval" placeholder="999999">
+        </div>
+      </div>
+    </div>
+
+    <!-- METER 2 -->
+    <div class="meter-block" id="m2-block">
+      <div class="meter-block-title">🖤 Meter 2 — Black &amp; White</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Present Reading</label>
+          <input type="number" id="m2-present" placeholder="0" oninput="checkRollover('m2')">
+          <div id="m2-rollover-note" class="rollover-note">⚠ Possible rollover detected</div>
+        </div>
+        <div class="form-group">
+          <label>Previous Reading</label>
+          <input type="number" id="m2-previous" placeholder="0" oninput="checkRollover('m2')">
+        </div>
+      </div>
+      <div class="toggle-row" id="m2-rollover-toggle" style="display:none;">
+        <label class="toggle"><input type="checkbox" id="m2-rollover"><span class="toggle-slider"></span></label>
+        <span class="toggle-label">Meter rolled over / reset</span>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle"><input type="checkbox" id="m2-inactive" onchange="toggleInactive('m2')"><span class="toggle-slider"></span></label>
+        <span class="toggle-label">Meter inactive this month (skip)</span>
+      </div>
+    </div>
+
+    <!-- METER 3 -->
+    <div class="meter-block" id="m3-block">
+      <div class="meter-block-title">🎨 Meter 3 — A3 Color</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Present Reading</label>
+          <input type="number" id="m3-present" placeholder="0" oninput="checkRollover('m3')">
+          <div id="m3-rollover-note" class="rollover-note">⚠ Possible rollover detected</div>
+        </div>
+        <div class="form-group">
+          <label>Previous Reading</label>
+          <input type="number" id="m3-previous" placeholder="0" oninput="checkRollover('m3')">
+        </div>
+      </div>
+      <div class="toggle-row" id="m3-rollover-toggle" style="display:none;">
+        <label class="toggle"><input type="checkbox" id="m3-rollover"><span class="toggle-slider"></span></label>
+        <span class="toggle-label">Meter rolled over / reset</span>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle"><input type="checkbox" id="m3-inactive" onchange="toggleInactive('m3')"><span class="toggle-slider"></span></label>
+        <span class="toggle-label">Meter inactive this month (skip)</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="computeBilling()">⚡ Compute</button>
+      <button class="btn btn-ghost" onclick="clearMeters()">Clear Meters</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="result-area" style="display:none;">
+      <div class="result-block">
+        <div class="result-header" id="result-client-name">Result</div>
+        <table class="result-table">
+          <tbody id="result-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-gold" onclick="showPrintPreview()">🖨 Print Preview</button>
+        <button class="btn btn-success" onclick="saveToHistory()">💾 Save to History</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ PAGE: HISTORY ══ -->
+<div id="page-history" class="page">
+  <div class="section-title">Billing History</div>
+  <div id="history-list"></div>
+</div>
+
+<!-- ══════════════════════════════════════ PAGE: SETTINGS ══ -->
+<div id="page-settings" class="page">
+  <div class="section-title">Settings</div>
+  <div class="card">
+    <div class="card-title">ℹ️ About</div>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+      Xerografix Field Billing System v2.0<br>
+      Built for John Michael D. Edquilang<br>
+      Xerografix Business Products and Services Inc.<br>
+      SBMA / Olongapo City
+    </p>
+    <hr class="divider">
+    <p style="font-size:0.8rem;color:var(--muted);line-height:1.6;">
+      All data is saved locally on this device. Works offline.
+      Client profiles and billing history persist between sessions.
+    </p>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-danger" onclick="confirmClearAll()">🗑 Clear All Data</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📤 Export / Backup</div>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">Download all your client profiles and history as a JSON file for backup.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="exportData()">⬇ Export Data</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('import-file').click()">⬆ Import Data</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ MODAL: CLIENT FORM ══ -->
+<div id="client-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Add Client</span>
+      <button class="modal-close" onclick="closeModal('client-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-label">Company Info</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Company Name *</label>
+          <input type="text" id="cf-name" placeholder="e.g. J&K Brokerage Services">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>TIN</label>
+          <input type="text" id="cf-tin" placeholder="200-384-081-000">
+        </div>
+        <div class="form-group">
+          <label>Terms</label>
+          <select id="cf-terms">
+            <option>COD</option>
+            <option>30 DAYS</option>
+            <option>15 DAYS</option>
+            <option>45 DAYS</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="cf-address" placeholder="e.g. Subic Bay Freeport Zone">
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Machine Info</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Machine Model</label>
+          <input type="text" id="cf-model" placeholder="e.g. AP2560">
+        </div>
+        <div class="form-group">
+          <label>Serial Number</label>
+          <input type="text" id="cf-serial" placeholder="e.g. 459056">
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">VAT Status</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>VAT Type</label>
+          <select id="cf-vat">
+            <option value="vatable">VATable (12%)</option>
+            <option value="zero">Zero-Rated</option>
+            <option value="exempt">VAT-Exempt</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Withholding Tax</label>
+          <select id="cf-wht">
+            <option value="0">None</option>
+            <option value="2">2% WHT</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Billing Model</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>M2 Black Billing Type</label>
+          <select id="cf-billing-type" onchange="updateBillingTypeUI()">
+            <option value="free">Free Copies (excess charged)</option>
+            <option value="tiered">Tiered Minimum (min copies/month)</option>
+            <option value="flat">Flat Rate (per copy, no minimum)</option>
+          </select>
+        </div>
+      </div>
+      <div id="cf-billing-fields">
+        <div class="form-row" id="cf-row-min" style="display:none;">
+          <div class="form-group">
+            <label id="cf-min-label">Min / Free Copies</label>
+            <input type="number" id="cf-min-copies" placeholder="e.g. 2000">
+          </div>
+          <div class="form-group" id="cf-base-rate-group" style="display:none;">
+            <label>Base Rate (₱/copy)</label>
+            <input type="number" id="cf-base-rate" step="0.01" placeholder="1.25">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label id="cf-excess-label">Copy Rate (₱)</label>
+            <input type="number" id="cf-excess-rate" step="0.01" placeholder="e.g. 0.95">
+          </div>
+          <div class="form-group" id="cf-rental-group">
+            <label>Monthly Rental (₱)</label>
+            <input type="number" id="cf-rental" step="0.01" placeholder="0">
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Color Rates</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>M1 A4 Color Rate (₱)</label>
+          <input type="number" id="cf-color-rate" step="0.01" placeholder="e.g. 10.08">
+        </div>
+        <div class="form-group">
+          <label>M3 A3 Color Rate (₱)</label>
+          <input type="number" id="cf-a3-rate" step="0.01" placeholder="e.g. 15.27">
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">Document Type</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Invoice Type</label>
+          <select id="cf-doc-type">
+            <option value="copy_charges">Monthly Copy/Print Charges only</option>
+            <option value="service_invoice">Service Invoice (VAT breakdown)</option>
+            <option value="both">Both documents</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:8px;">
+        <label>Notes</label>
+        <textarea id="cf-notes" rows="2" placeholder="e.g. 4th monthly rental, Zero-rated since Jan 2026..."></textarea>
+      </div>
+
+      <div id="alert-client-form" class="alert alert-error" style="margin-top:12px;"></div>
+      <input type="hidden" id="cf-id">
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="saveClient()">Save Client</button>
+        <button class="btn btn-ghost" onclick="closeModal('client-modal')">Cancel</button>
+        <button class="btn btn-danger" id="btn-delete-client" style="display:none;margin-left:auto;" onclick="deleteClient()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ MODAL: PRINT PREVIEW ══ -->
+<div id="print-modal" class="modal-overlay">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <span class="modal-title">Print Preview</span>
+      <button class="modal-close" onclick="closeModal('print-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="btn-row" style="margin-bottom:16px;">
+        <button class="btn btn-primary" onclick="window.print()">🖨 Print</button>
+        <button class="btn btn-ghost" onclick="closeModal('print-modal')">Close</button>
+      </div>
+      <div class="print-area" id="print-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ MODAL: HISTORY DETAIL ══ -->
+<div id="history-modal" class="modal-overlay">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <span class="modal-title">Billing Record</span>
+      <button class="modal-close" onclick="closeModal('history-modal')">×</button>
+    </div>
+    <div class="modal-body" id="history-modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA LAYER  (localStorage)
+// ═══════════════════════════════════════════════════════════════
+const DB_CLIENTS  = 'xbp_clients_v2';
+const DB_HISTORY  = 'xbp_history_v2';
+
+function loadClients()  { return JSON.parse(localStorage.getItem(DB_CLIENTS)  || '[]'); }
+function saveClients(d) { localStorage.setItem(DB_CLIENTS, JSON.stringify(d)); }
+function loadHistory()  { return JSON.parse(localStorage.getItem(DB_HISTORY)  || '[]'); }
+function saveHistory(d) { localStorage.setItem(DB_HISTORY, JSON.stringify(d)); }
+
+// Seed default clients from real invoices seen
+function seedClients() {
+  if (loadClients().length > 0) return;
+  const defaults = [
+    {
+      id: uid(), name: "J&K BROKERAGE SERVICES",
+      tin: "200-384-081-000", terms: "COD", address: "Olongapo City",
+      model: "AP2560", serial: "459056",
+      vat: "vatable", wht: "0",
+      billingType: "tiered", minCopies: 7000, baseRate: 1.25, excessRate: 1.00,
+      colorRate: 0, a3Rate: 0, rental: 0,
+      docType: "service_invoice",
+      notes: "Tiered: 7,000 min @ ₱1.25, excess @ ₱1.00. Black only."
+    },
+    {
+      id: uid(), name: "DD CHUA CUSTOMS BROKERAGE",
+      tin: "416-202-347", terms: "30 DAYS", address: "No. 94 14th St, New Kalalake, Olongapo City",
+      model: "Canon Image Runner 2425", serial: "28K16186",
+      vat: "vatable", wht: "0",
+      billingType: "free", minCopies: 2000, excessRate: 0.95, baseRate: 0,
+      colorRate: 0, a3Rate: 0, rental: 4480,
+      docType: "service_invoice",
+      notes: "4th monthly rental ₱4,480. Free copies 2,000."
+    },
+    {
+      id: uid(), name: "SUBIC BAY YACHT CLUB INC.",
+      tin: "", terms: "COD", address: "Rizal Highway, Corner Burgos St., Subic Bay Freeport Zone",
+      model: "APC2560", serial: "516446",
+      vat: "vatable", wht: "0",
+      billingType: "flat", minCopies: 0, excessRate: 0.56, baseRate: 0,
+      colorRate: 10.08, a3Rate: 15.27, rental: 0,
+      docType: "copy_charges",
+      notes: "3 meters: Color A4 @₱10.08, B/W @₱0.56, A3 Color @₱15.27"
+    },
+    {
+      id: uid(), name: "SERVANT ARTS & SIGN",
+      tin: "", terms: "COD", address: "390 Rizal Avenue, East Tapinac, Olongapo City",
+      model: "COLOR C60", serial: "520414",
+      vat: "vatable", wht: "0",
+      billingType: "flat", minCopies: 0, excessRate: 3.00, baseRate: 0,
+      colorRate: 4.88, a3Rate: 7.84, rental: 0,
+      docType: "copy_charges",
+      notes: "Print shop. Most color goes to A3. Color A4 @₱4.88, B/W @₱3.00, A3 @₱7.84"
+    },
+    {
+      id: uid(), name: "FREIGHT CONNECTION PHILS., INC.",
+      tin: "", terms: "COD", address: "Subic Bay Freeport Zone",
+      model: "APEOS C3060", serial: "360853",
+      vat: "vatable", wht: "0",
+      billingType: "flat", minCopies: 0, excessRate: 0.56, baseRate: 0,
+      colorRate: 0, a3Rate: 0, rental: 0,
+      docType: "copy_charges",
+      notes: "B/W only active. M1 and M3 often inactive."
+    },
+    {
+      id: uid(), name: "CORAZON S. ARRANGUEZ",
+      tin: "", terms: "COD", address: "87A Hansen East Tapinac, Olongapo City",
+      model: "APEOS C2561CPS", serial: "306166",
+      vat: "vatable", wht: "0",
+      billingType: "flat", minCopies: 0, excessRate: 0.56, baseRate: 0,
+      colorRate: 9.00, a3Rate: 9.00, rental: 0,
+      docType: "copy_charges",
+      notes: "Color A4 @₱9.00, B/W @₱0.56, A3 @₱9.00. Meter 3 can reset."
+    }
+  ];
+  saveClients(defaults);
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'clients') renderClientList();
+  if (id === 'billing') refreshBillingClientDropdown();
+  if (id === 'history') renderHistory();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CLIENT LIST
+// ═══════════════════════════════════════════════════════════════
+function renderClientList() {
+  const clients = loadClients();
+  const el = document.getElementById('client-list');
+  if (!clients.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">📂</div><p>No clients yet. Tap + to add one.</p></div>`;
+    return;
+  }
+  el.innerHTML = clients.map(c => {
+    const badge = c.vat === 'zero' ? 'vat-zero' : c.vat === 'exempt' ? 'vat-exempt' : '';
+    const vatLabel = c.vat === 'zero' ? 'Zero-Rated' : c.vat === 'exempt' ? 'VAT-Exempt' : 'VATable';
+    return `<div class="client-card" onclick="openClientModal('${c.id}')">
+      <div>
+        <div class="client-name">${c.name}</div>
+        <div class="client-meta">${c.model || '—'} · SN: ${c.serial || '—'} · ${c.terms}</div>
+      </div>
+      <span class="client-badge ${badge}">${vatLabel}</span>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CLIENT MODAL
+// ═══════════════════════════════════════════════════════════════
+function openClientModal(idOrNull) {
+  const modal = document.getElementById('client-modal');
+  const clients = loadClients();
+  clearAlert('alert-client-form');
+
+  if (idOrNull === null) {
+    // New client
+    document.getElementById('modal-title').textContent = 'Add Client';
+    document.getElementById('btn-delete-client').style.display = 'none';
+    document.getElementById('cf-id').value = '';
+    ['cf-name','cf-tin','cf-address','cf-model','cf-serial','cf-notes',
+     'cf-min-copies','cf-base-rate','cf-excess-rate','cf-rental','cf-color-rate','cf-a3-rate']
+      .forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+    document.getElementById('cf-vat').value = 'vatable';
+    document.getElementById('cf-wht').value = '0';
+    document.getElementById('cf-billing-type').value = 'flat';
+    document.getElementById('cf-terms').value = 'COD';
+    document.getElementById('cf-doc-type').value = 'copy_charges';
+  } else {
+    const c = clients.find(x => x.id === idOrNull);
+    if (!c) return;
+    document.getElementById('modal-title').textContent = 'Edit Client';
+    document.getElementById('btn-delete-client').style.display = 'inline-flex';
+    document.getElementById('cf-id').value = c.id;
+    document.getElementById('cf-name').value = c.name || '';
+    document.getElementById('cf-tin').value = c.tin || '';
+    document.getElementById('cf-terms').value = c.terms || 'COD';
+    document.getElementById('cf-address').value = c.address || '';
+    document.getElementById('cf-model').value = c.model || '';
+    document.getElementById('cf-serial').value = c.serial || '';
+    document.getElementById('cf-vat').value = c.vat || 'vatable';
+    document.getElementById('cf-wht').value = c.wht || '0';
+    document.getElementById('cf-billing-type').value = c.billingType || 'flat';
+    document.getElementById('cf-min-copies').value = c.minCopies || '';
+    document.getElementById('cf-base-rate').value = c.baseRate || '';
+    document.getElementById('cf-excess-rate').value = c.excessRate || '';
+    document.getElementById('cf-rental').value = c.rental || '';
+    document.getElementById('cf-color-rate').value = c.colorRate || '';
+    document.getElementById('cf-a3-rate').value = c.a3Rate || '';
+    document.getElementById('cf-doc-type').value = c.docType || 'copy_charges';
+    document.getElementById('cf-notes').value = c.notes || '';
+  }
+  updateBillingTypeUI();
+  modal.classList.add('open');
+}
+
+function updateBillingTypeUI() {
+  const type = document.getElementById('cf-billing-type').value;
+  const rowMin = document.getElementById('cf-row-min');
+  const baseGroup = document.getElementById('cf-base-rate-group');
+  const excessLabel = document.getElementById('cf-excess-label');
+  const minLabel = document.getElementById('cf-min-label');
+
+  if (type === 'free') {
+    rowMin.style.display = 'flex';
+    baseGroup.style.display = 'none';
+    minLabel.textContent = 'Free Copies';
+    excessLabel.textContent = 'Excess Rate (₱/copy)';
+  } else if (type === 'tiered') {
+    rowMin.style.display = 'flex';
+    baseGroup.style.display = 'flex';
+    minLabel.textContent = 'Min Copies / Month';
+    excessLabel.textContent = 'Excess Rate (₱/copy)';
+  } else {
+    rowMin.style.display = 'none';
+    baseGroup.style.display = 'none';
+    excessLabel.textContent = 'B/W Rate (₱/copy)';
+  }
+}
+
+function saveClient() {
+  const name = document.getElementById('cf-name').value.trim();
+  if (!name) { showAlert('alert-client-form', 'Company name is required.'); return; }
+
+  const id = document.getElementById('cf-id').value || uid();
+  const clients = loadClients();
+  const existing = clients.findIndex(c => c.id === id);
+
+  const client = {
+    id, name,
+    tin: document.getElementById('cf-tin').value.trim(),
+    terms: document.getElementById('cf-terms').value,
+    address: document.getElementById('cf-address').value.trim(),
+    model: document.getElementById('cf-model').value.trim(),
+    serial: document.getElementById('cf-serial').value.trim(),
+    vat: document.getElementById('cf-vat').value,
+    wht: document.getElementById('cf-wht').value,
+    billingType: document.getElementById('cf-billing-type').value,
+    minCopies: parseFloat(document.getElementById('cf-min-copies').value) || 0,
+    baseRate: parseFloat(document.getElementById('cf-base-rate').value) || 0,
+    excessRate: parseFloat(document.getElementById('cf-excess-rate').value) || 0,
+    rental: parseFloat(document.getElementById('cf-rental').value) || 0,
+    colorRate: parseFloat(document.getElementById('cf-color-rate').value) || 0,
+    a3Rate: parseFloat(document.getElementById('cf-a3-rate').value) || 0,
+    docType: document.getElementById('cf-doc-type').value,
+    notes: document.getElementById('cf-notes').value.trim(),
+    updatedAt: new Date().toISOString()
+  };
+
+  if (existing >= 0) clients[existing] = client;
+  else clients.push(client);
+
+  saveClients(clients);
+  closeModal('client-modal');
+  renderClientList();
+}
+
+function deleteClient() {
+  const id = document.getElementById('cf-id').value;
+  if (!id || !confirm('Delete this client profile?')) return;
+  const clients = loadClients().filter(c => c.id !== id);
+  saveClients(clients);
+  closeModal('client-modal');
+  renderClientList();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BILLING PAGE
+// ═══════════════════════════════════════════════════════════════
+let currentClient = null;
+let lastResult = null;
+
+function refreshBillingClientDropdown() {
+  const sel = document.getElementById('billing-client');
+  const clients = loadClients();
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">— Choose a client —</option>' +
+    clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  if (prev) { sel.value = prev; loadClientSettings(); }
+}
+
+function loadClientSettings() {
+  const id = document.getElementById('billing-client').value;
+  const clients = loadClients();
+  currentClient = clients.find(c => c.id === id) || null;
+  const area = document.getElementById('billing-form-area');
+  const infoBar = document.getElementById('client-info-bar');
+
+  if (!currentClient) { area.style.display = 'none'; infoBar.style.display = 'none'; return; }
+
+  area.style.display = 'block';
+  infoBar.style.display = 'block';
+  infoBar.innerHTML = `${currentClient.model || ''} · SN ${currentClient.serial || '—'} · ${currentClient.address || ''} · <strong>${currentClient.vat === 'vatable' ? 'VATable 12%' : currentClient.vat === 'zero' ? 'Zero-Rated' : 'VAT-Exempt'}</strong>`;
+
+  document.getElementById('result-area').style.display = 'none';
+  clearMeters();
+  clearAlert('alert-validation');
+  clearAlert('alert-rollover');
+}
+
+function checkRollover(meter) {
+  const present = parseFloat(document.getElementById(meter+'-present').value);
+  const previous = parseFloat(document.getElementById(meter+'-previous').value);
+  const note = document.getElementById(meter+'-rollover-note');
+  const toggle = document.getElementById(meter+'-rollover-toggle');
+  if (!isNaN(present) && !isNaN(previous) && present < previous) {
+    note.classList.add('show');
+    toggle.style.display = 'flex';
+  } else {
+    note.classList.remove('show');
+    toggle.style.display = 'none';
+    document.getElementById(meter+'-rollover').checked = false;
+  }
+}
+
+function toggleInactive(meter) {
+  const inactive = document.getElementById(meter+'-inactive').checked;
+  const block = document.getElementById(meter+'-block');
+  const inputs = block.querySelectorAll('input[type="number"]');
+  inputs.forEach(i => { i.disabled = inactive; i.value = inactive ? '' : i.value; });
+}
+
+function getGross(meter) {
+  const present = parseFloat(document.getElementById(meter+'-present').value) || 0;
+  const previous = parseFloat(document.getElementById(meter+'-previous').value) || 0;
+  const rolled = document.getElementById(meter+'-rollover')?.checked;
+  if (rolled) {
+    // assume max 999999 if rolled
+    return (999999 - previous) + present;
+  }
+  return Math.max(0, present - previous);
+}
+
+function computeBilling() {
+  if (!currentClient) return;
+  clearAlert('alert-validation');
+  clearAlert('alert-rollover');
+
+  const c = currentClient;
+  const m2inactive = document.getElementById('m2-inactive').checked;
+  const m3inactive = document.getElementById('m3-inactive').checked;
+
+  // Validate
+  const m1p = document.getElementById('m1-present').value;
+  const m1pr = document.getElementById('m1-previous').value;
+  if (!m1p || !m1pr) {
+    showAlert('alert-validation', 'Please enter both Present and Previous readings for Meter 1 (Color).');
+    return;
+  }
+
+  // Gross copies
+  const m1Gross = getGross('m1');
+  const m3Gross = m3inactive ? 0 : getGross('m3');
+  const m2Gross = m2inactive ? 0 : getGross('m2');
+
+  // Meter 1 Net (subtract A3 color from M1)
+  const m1Adjusted = Math.max(0, m1Gross - m3Gross);
+  const m1Spoilage = Math.round(m1Adjusted * 0.02);
+  const m1Net = m1Adjusted - m1Spoilage;
+
+  // Meter 2 Net
+  const m2Spoilage = Math.round(m2Gross * 0.02);
+  const m2Net = m2Gross - m2Spoilage;
+
+  // Meter 3 Net
+  const m3Spoilage = Math.round(m3Gross * 0.02);
+  const m3Net = m3Gross - m3Spoilage;
+
+  // Charges
+  const m1Charge = m1Net * (c.colorRate || 0);
+  const m3Charge = m3Net * (c.a3Rate || 0);
+
+  let m2Charge = 0;
+  let m2Free = 0, m2Excess = 0, m2BaseCharge = 0;
+
+  if (c.billingType === 'free') {
+    m2Free = Math.min(m2Net, c.minCopies || 0);
+    m2Excess = Math.max(0, m2Net - (c.minCopies || 0));
+    m2Charge = m2Excess * (c.excessRate || 0);
+  } else if (c.billingType === 'tiered') {
+    const minCopies = c.minCopies || 0;
+    m2BaseCharge = minCopies * (c.baseRate || 0);
+    m2Excess = Math.max(0, m2Net - minCopies);
+    m2Charge = m2BaseCharge + m2Excess * (c.excessRate || 0);
+  } else {
+    m2Charge = m2Net * (c.excessRate || 0);
+  }
+
+  const totalCopyCharges = m1Charge + m2Charge + m3Charge;
+  const rental = c.rental || 0;
+  const subtotal = totalCopyCharges + rental;
+
+  // VAT
+  let vatAmount = 0, vatableAmt = 0, zeroRated = 0, exempt = 0;
+  if (c.vat === 'vatable') {
+    vatableAmt = subtotal;
+    vatAmount = Math.round(subtotal * 0.12 * 100) / 100;
+  } else if (c.vat === 'zero') {
+    zeroRated = subtotal;
+  } else {
+    exempt = subtotal;
+  }
+  const totalWithVat = subtotal + vatAmount;
+
+  // WHT
+  const whtRate = parseFloat(c.wht) / 100 || 0;
+  const whtAmount = Math.round(subtotal * whtRate * 100) / 100;
+  const amountDue = totalWithVat - whtAmount;
+
+  lastResult = {
+    client: c, date: new Date().toISOString(),
+    m1Gross, m1Adjusted, m1Spoilage, m1Net, m1Charge,
+    m2Gross, m2Spoilage, m2Net, m2Free, m2Excess, m2BaseCharge, m2Charge,
+    m3Gross, m3Spoilage, m3Net, m3Charge,
+    m2inactive, m3inactive,
+    totalCopyCharges, rental, subtotal,
+    vatableAmt, zeroRated, exempt, vatAmount, totalWithVat, whtAmount, amountDue
+  };
+
+  renderResult(lastResult);
+  document.getElementById('result-area').style.display = 'block';
+  document.getElementById('result-area').scrollIntoView({ behavior: 'smooth' });
+}
+
+function fmt(n) { return '₱' + n.toLocaleString('en-PH', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtN(n) { return n.toLocaleString('en-PH'); }
+
+function renderResult(r) {
+  const c = r.client;
+  document.getElementById('result-client-name').textContent = c.name;
+
+  let rows = '';
+
+  const addSection = (label) => rows += `<tr class="section-head"><td colspan="2">${label}</td></tr>`;
+  const addRow = (label, val, cls='') => rows += `<tr class="${cls}"><td>${label}</td><td>${val}</td></tr>`;
+
+  addSection('Meter 1 — Color');
+  addRow('Gross Copies', fmtN(r.m1Gross));
+  if (r.m3Gross > 0) addRow('Less Meter 3 (A3)', '- ' + fmtN(r.m3Gross));
+  addRow('Adjusted Copies', fmtN(r.m1Adjusted));
+  addRow('Less 2% Spoilage', '- ' + fmtN(r.m1Spoilage));
+  addRow('Net Billable Copies', fmtN(r.m1Net));
+  addRow('M1 Charge @ ₱' + c.colorRate, fmt(r.m1Charge), 'subtotal');
+
+  if (!r.m2inactive) {
+    addSection('Meter 2 — Black & White');
+    addRow('Gross Copies', fmtN(r.m2Gross));
+    addRow('Less 2% Spoilage', '- ' + fmtN(r.m2Spoilage));
+    addRow('Net Copies', fmtN(r.m2Net));
+    if (c.billingType === 'free') {
+      addRow('Less Free Copies', '- ' + fmtN(r.m2Free));
+      addRow('Excess Copies', fmtN(r.m2Excess));
+      addRow('M2 Charge @ ₱' + c.excessRate, fmt(r.m2Charge), 'subtotal');
+    } else if (c.billingType === 'tiered') {
+      addRow('Min Copies (' + fmtN(c.minCopies) + ') @ ₱' + c.baseRate, fmt(r.m2BaseCharge));
+      addRow('Excess (' + fmtN(r.m2Excess) + ') @ ₱' + c.excessRate, fmt(r.m2Excess * c.excessRate));
+      addRow('M2 Charge Total', fmt(r.m2Charge), 'subtotal');
+    } else {
+      addRow('M2 Charge @ ₱' + c.excessRate, fmt(r.m2Charge), 'subtotal');
+    }
+  }
+
+  if (!r.m3inactive && r.m3Net > 0) {
+    addSection('Meter 3 — A3 Color');
+    addRow('Gross Copies', fmtN(r.m3Gross));
+    addRow('Less 2% Spoilage', '- ' + fmtN(r.m3Spoilage));
+    addRow('Net Billable', fmtN(r.m3Net));
+    addRow('M3 Charge @ ₱' + c.a3Rate, fmt(r.m3Charge), 'subtotal');
+  }
+
+  addSection('Invoice Summary');
+  addRow('Total Copy Charges', fmt(r.totalCopyCharges));
+  if (r.rental > 0) addRow('Monthly Rental', fmt(r.rental));
+  addRow('Sub Total', fmt(r.subtotal), 'subtotal');
+
+  if (c.vat === 'vatable') {
+    addRow('Vatable Sales', fmt(r.vatableAmt));
+    addRow('12% VAT Amount', fmt(r.vatAmount));
+    addRow('Total (VAT Inclusive)', fmt(r.totalWithVat));
+  } else if (c.vat === 'zero') {
+    addRow('Zero-Rated Sales', fmt(r.zeroRated));
+  } else {
+    addRow('VAT-Exempt Sales', fmt(r.exempt));
+  }
+  if (r.whtAmount > 0) addRow('Less: 2% Withholding Tax', '- ' + fmt(r.whtAmount));
+
+  rows += `<tr class="total"><td>AMOUNT DUE</td><td>${fmt(r.amountDue)}</td></tr>`;
+  document.getElementById('result-tbody').innerHTML = rows;
+}
+
+function clearMeters() {
+  ['m1','m2','m3'].forEach(m => {
+    const p = document.getElementById(m+'-present');
+    const pr = document.getElementById(m+'-previous');
+    const ro = document.getElementById(m+'-rollover');
+    const rn = document.getElementById(m+'-rollover-note');
+    const rt = document.getElementById(m+'-rollover-toggle');
+    const inc = document.getElementById(m+'-inactive');
+    if(p) p.value = '';
+    if(pr) pr.value = '';
+    if(ro) ro.checked = false;
+    if(rn) rn.classList.remove('show');
+    if(rt) rt.style.display = 'none';
+    if(inc) { inc.checked = false; toggleInactive(m); }
+  });
+  document.getElementById('result-area').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PRINT
+// ═══════════════════════════════════════════════════════════════
+function showPrintPreview() {
+  if (!lastResult) return;
+  const r = lastResult;
+  const c = r.client;
+  const dateStr = new Date().toLocaleDateString('en-PH', {year:'numeric',month:'long',day:'numeric'});
+  const monthStr = new Date().toLocaleDateString('en-PH', {year:'numeric',month:'long'}).toUpperCase();
+
+  let html = `
+  <div class="print-sheet">
+    <h2>XEROGRAFIX</h2>
+    <h3>Business Products and Services, Inc.</h3>
+    <div style="text-align:center;font-size:0.72rem;color:var(--muted);margin-bottom:12px;">
+      Lot Space #3 Manila Avenue, CBD Area SBFZ · Tel: (047) 252-5457
+    </div>
+    <div style="text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.9rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;border-top:2px solid #0f1923;border-bottom:2px solid #0f1923;padding:6px 0;">
+      MONTHLY COPY/PRINT CHARGES<br>
+      <span style="font-size:0.75rem;font-weight:400;letter-spacing:1px;">FOR THE MONTH OF ${monthStr}</span>
+    </div>
+    <div class="print-meta">
+      <div><span>Customer:</span> <strong>${c.name}</strong></div>
+      <div><span>Date:</span> ${dateStr}</div>
+    </div>
+    <div class="print-meta">
+      <div><span>Address:</span> ${c.address || '—'}</div>
+      <div><span>Terms:</span> ${c.terms}</div>
+    </div>
+    <div class="print-meta">
+      <div><span>Model:</span> ${c.model || '—'} &nbsp; <span>S/N:</span> ${c.serial || '—'}</div>
+      ${c.tin ? `<div><span>TIN:</span> ${c.tin}</div>` : ''}
+    </div>
+    <table class="print-table" style="margin-top:12px;">
+      <thead>
+        <tr>
+          <th>Meter</th>
+          <th style="text-align:right">Gross</th>
+          <th style="text-align:right">Less A3</th>
+          <th style="text-align:right">-2% Spl.</th>
+          <th style="text-align:right">Net</th>
+          <th style="text-align:right">Rate</th>
+          <th style="text-align:right">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>M1 Color</td>
+          <td style="text-align:right">${fmtN(r.m1Gross)}</td>
+          <td style="text-align:right">${r.m3Gross > 0 ? fmtN(r.m3Gross) : '—'}</td>
+          <td style="text-align:right">${fmtN(r.m1Spoilage)}</td>
+          <td style="text-align:right">${fmtN(r.m1Net)}</td>
+          <td style="text-align:right">₱${c.colorRate || 0}</td>
+          <td style="text-align:right">${fmt(r.m1Charge)}</td>
+        </tr>
+        ${!r.m2inactive ? `<tr>
+          <td>M2 B/W</td>
+          <td style="text-align:right">${fmtN(r.m2Gross)}</td>
+          <td style="text-align:right">—</td>
+          <td style="text-align:right">${fmtN(r.m2Spoilage)}</td>
+          <td style="text-align:right">${fmtN(r.m2Net)}</td>
+          <td style="text-align:right">₱${c.excessRate || 0}</td>
+          <td style="text-align:right">${fmt(r.m2Charge)}</td>
+        </tr>` : ''}
+        ${(!r.m3inactive && r.m3Net > 0) ? `<tr>
+          <td>M3 A3 Color</td>
+          <td style="text-align:right">${fmtN(r.m3Gross)}</td>
+          <td style="text-align:right">—</td>
+          <td style="text-align:right">${fmtN(r.m3Spoilage)}</td>
+          <td style="text-align:right">${fmtN(r.m3Net)}</td>
+          <td style="text-align:right">₱${c.a3Rate || 0}</td>
+          <td style="text-align:right">${fmt(r.m3Charge)}</td>
+        </tr>` : ''}
+        <tr class="total-row">
+          <td colspan="6">TOTAL COPY CHARGES</td>
+          <td style="text-align:right">${fmt(r.totalCopyCharges)}</td>
+        </tr>
+        ${r.rental > 0 ? `<tr class="total-row"><td colspan="6">Monthly Rental</td><td style="text-align:right">${fmt(r.rental)}</td></tr>` : ''}
+        <tr class="total-row">
+          <td colspan="6"><strong>TOTAL AMOUNT</strong></td>
+          <td style="text-align:right"><strong>${fmt(r.subtotal)}</strong></td>
+        </tr>
+      </tbody>
+    </table>`;
+
+  if (c.vat === 'vatable') {
+    html += `
+    <table class="print-table" style="margin-top:12px;max-width:280px;margin-left:auto;">
+      <tr><td>Vatable Sales</td><td style="text-align:right">${fmt(r.vatableAmt)}</td></tr>
+      <tr><td>12% VAT</td><td style="text-align:right">${fmt(r.vatAmount)}</td></tr>
+      ${r.whtAmount > 0 ? `<tr><td>Less: 2% WHT</td><td style="text-align:right">- ${fmt(r.whtAmount)}</td></tr>` : ''}
+      <tr class="total-row"><td><strong>AMOUNT DUE</strong></td><td style="text-align:right"><strong>${fmt(r.amountDue)}</strong></td></tr>
+    </table>`;
+  } else if (c.vat === 'zero') {
+    html += `<table class="print-table" style="margin-top:12px;max-width:280px;margin-left:auto;">
+      <tr><td>Zero-Rated Sales</td><td style="text-align:right">${fmt(r.zeroRated)}</td></tr>
+      <tr class="total-row"><td><strong>AMOUNT DUE</strong></td><td style="text-align:right"><strong>${fmt(r.amountDue)}</strong></td></tr>
+    </table>`;
+  }
+
+  html += `
+    <div class="print-sig">
+      <div class="print-sig-block">
+        <div class="print-sig-line">Prepared By / Meter Reader</div>
+      </div>
+      <div class="print-sig-block">
+        <div class="print-sig-line">Checked By</div>
+      </div>
+      <div class="print-sig-block">
+        <div class="print-sig-line">Customer / Acknowledged By</div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('print-content').innerHTML = html;
+  document.getElementById('print-modal').classList.add('open');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════════════════════════
+function saveToHistory() {
+  if (!lastResult) return;
+  const history = loadHistory();
+  history.unshift({ ...lastResult, savedAt: new Date().toISOString(), id: uid() });
+  saveHistory(history.slice(0, 200)); // keep last 200
+  showAlert('alert-validation', '✅ Saved to history!', 'success');
+  document.getElementById('alert-validation').className = 'alert alert-success show';
+}
+
+function renderHistory() {
+  const history = loadHistory();
+  const el = document.getElementById('history-list');
+  if (!history.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>No billing records yet.</p></div>`;
+    return;
+  }
+  el.innerHTML = history.map(r => {
+    const d = new Date(r.savedAt);
+    const dateStr = d.toLocaleDateString('en-PH', {year:'numeric',month:'short',day:'numeric'});
+    return `<div class="history-item" onclick="showHistoryDetail('${r.id}')">
+      <div>
+        <div style="font-weight:600;font-size:0.9rem;">${r.client.name}</div>
+        <div class="history-date">${dateStr} · ${r.client.model || '—'}</div>
+      </div>
+      <div class="history-amount">${fmt(r.amountDue)}</div>
+    </div>`;
+  }).join('');
+}
+
+function showHistoryDetail(id) {
+  const history = loadHistory();
+  const r = history.find(h => h.id === id);
+  if (!r) return;
+  renderResult(r); // reuse result renderer in billing page but show in modal
+  // build modal content
+  const tbody = document.getElementById('result-tbody').innerHTML;
+  const d = new Date(r.savedAt);
+  const dateStr = d.toLocaleDateString('en-PH', {year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('history-modal-body').innerHTML = `
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">${r.client.name} · ${dateStr}</p>
+    <div class="result-block">
+      <div class="result-header">${r.client.name}</div>
+      <table class="result-table"><tbody>${tbody}</tbody></table>
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-danger btn-ghost" onclick="deleteHistoryRecord('${id}')">Delete Record</button>
+    </div>`;
+  document.getElementById('history-modal').classList.add('open');
+}
+
+function deleteHistoryRecord(id) {
+  if (!confirm('Delete this record?')) return;
+  const history = loadHistory().filter(h => h.id !== id);
+  saveHistory(history);
+  closeModal('history-modal');
+  renderHistory();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════════
+function confirmClearAll() {
+  if (!confirm('Delete ALL clients and history? This cannot be undone.')) return;
+  localStorage.removeItem(DB_CLIENTS);
+  localStorage.removeItem(DB_HISTORY);
+  alert('All data cleared.');
+  renderClientList();
+}
+
+function exportData() {
+  const data = { clients: loadClients(), history: loadHistory(), exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'xerografix-billing-backup.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.clients) saveClients(data.clients);
+      if (data.history) saveHistory(data.history);
+      alert('Import successful! ' + (data.clients?.length || 0) + ' clients loaded.');
+      renderClientList();
+    } catch { alert('Invalid backup file.'); }
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showAlert(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'alert alert-' + (type || 'error') + ' show';
+}
+function clearAlert(id) {
+  const el = document.getElementById(id);
+  el.className = 'alert';
+  el.textContent = '';
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+seedClients();
+renderClientList();
+</script>
+</body>
+</html>
